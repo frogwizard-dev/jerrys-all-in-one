@@ -1,0 +1,36 @@
+## Interface: 16001, 120000, 120001, 120005, 120007, 120100
+## Title: Jerry's All-in-one
+## Category: Frog Wizard
+## Notes: Gamepad fixes (tidier bags, Clean Up on a button, junk marked, quick invite, peek map, party health, quest tracking, pet feeding, vendor repairs) and a better map: flight masters and their routes, boats and zeppelins with the way they go, dungeon and raid entrances, and zone info (levels, side, fishing, dungeons, herbs and ores) with a current zone panel and a zone journal.
+## Version: 0.1.0
+## SavedVariables: JerrysAllInOneDB
+## OptionalDeps: GamepadQoL
+## X-Curse-Project-ID: 1849611
+## IconTexture: Interface\Icons\INV_Misc_Map_01
+
+Libs\FrogLib\FrogLib.xml
+
+Core.lua
+Gamepad\Buttons.lua
+Gamepad\Quests.lua
+Gamepad\Bags.lua
+Gamepad\CleanUp.lua
+Gamepad\Invite.lua
+Gamepad\PartyHealth.lua
+Gamepad\PeekMap.lua
+Gamepad\FeedPet.lua
+Gamepad\Vendor.lua
+Gamepad\Cheapest.lua
+
+Map\Data.lua
+Map\Nodes.lua
+Map\Common.lua
+Map\Flights.lua
+Map\Transports.lua
+Map\Entrances.lua
+Map\Zones.lua
+Map\Panel.lua
+Journal.lua
+
+Options.lua
+Gamepad\Welcome.lua

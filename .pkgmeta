@@ -1,0 +1,16 @@
+﻿package-as: JerrysAllInOne
+
+manual-changelog:
+  filename: RELEASE_NOTES.md
+  markup-type: markdown
+
+ignore:
+  - Images
+  - RELEASE_NOTES.md
+  - CHANGELOG.md
+  - CURSEFORGE.md
+
+externals:
+  Libs/FrogLib:
+    url: https://github.com/frogwizard-dev/frog-lib
+    tag: latest
