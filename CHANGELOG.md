@@ -1,5 +1,15 @@
 # Jerry's All-in-one
 
+## 0.1.1
+
+- Zone info on the world map is in a box of its own, in a corner of the map (bottom left to start with), so it reads well at any UI scale. Pick another corner in the settings, or drag the box anywhere with the mouse. It keeps the last zone you pointed at while you move over the sea or off the map, until you change maps. "Zone info box" on the Zone info page turns it off.
+- The zone panel starts under the minimap, placed on the minimap itself, so it stays clear of it at any size (UI scale or Edit Mode). "Show the panel" on the Zone info page turns it off.
+- Herbs, ores and fishing pools are in zone info from the start, each herb and ore with the skill it needs. With 0.1.0's settings they stay off until you turn on "Herbs and ores" and "Fishing pools" on the Zone info page.
+- The fishing line says what its second number is: "Fishing 1 (fish stop getting away at 75)".
+- Boat and zeppelin routes on a continent map carry on off its edge the way the boat sails, where they used to stop at the coast.
+- One dock icon per town: Auberdine's three boats, Menethil Harbor's three and the two zeppelins at each tower are on one icon, which draws all their routes.
+- Icons close together can each be hovered: of the icons under the mouse, the one whose middle is nearest wins (Booty Bay's, Ratchet's and Grom'gol's docks sit next to their flight masters).
+
 ## 0.1.0
 
 The first version: Gamepad QoL, folded in, and a better world map.

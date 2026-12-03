@@ -13,7 +13,8 @@ local LOOKS = {
 local docks    -- { { continent, x, y, kind, departures = { TRANSPORTS row, ... } } }
 local onMap = {} -- [mapID] = { { key, place = dock, x, y }, ... }
 
--- One dock per place: every crossing leaving from the same spot is listed on it.
+-- One dock per town and kind: every boat leaving Auberdine (three piers) is listed on one icon, at the average of
+-- their piers, so the icons don't crowd each other.
 local function Docks()
 	if docks then
 		return docks
@@ -21,7 +22,7 @@ local function Docks()
 	docks = {}
 	local at = {}
 	for _, row in ipairs(ns.TRANSPORTS) do
-		local key = row[2] .. ":" .. row[3] .. ":" .. row[4]
+		local key = row[1] .. ":" .. row[2] .. ":" .. row[5]
 		local dock = at[key]
 		if not dock then
 			dock = { continent = row[2], x = row[3], y = row[4], kind = row[1], name = row[5], departures = {} }
@@ -29,6 +30,8 @@ local function Docks()
 			docks[#docks + 1] = dock
 		end
 		table.insert(dock.departures, row)
+		local count = #dock.departures
+		dock.x, dock.y = dock.x + (row[3] - dock.x) / count, dock.y + (row[4] - dock.y) / count
 	end
 	return docks
 end

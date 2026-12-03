@@ -2,7 +2,7 @@
 ## Title: Jerry's All-in-one
 ## Category: Frog Wizard
 ## Notes: Gamepad fixes (tidier bags, Clean Up on a button, junk marked, quick invite, peek map, party health, quest tracking, pet feeding, vendor repairs) and a better map: flight masters and their routes, boats and zeppelins with the way they go, dungeon and raid entrances, and zone info (levels, side, fishing, dungeons, herbs and ores) with a current zone panel and a zone journal.
-## Version: 0.1.0
+## Version: 0.1.1
 ## SavedVariables: JerrysAllInOneDB
 ## OptionalDeps: GamepadQoL
 ## X-Curse-Project-ID: 1849611

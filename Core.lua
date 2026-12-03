@@ -35,18 +35,19 @@ ns.DEFAULTS = {
 	entranceShow = true,       -- dungeon and raid entrances on zone maps
 	entranceContinent = true,  -- ...and on the continent maps
 	pinSize = 20,              -- those icons' size on screen
-	-- Zone info (Map\Zones.lua): under the zone's name on the world map, in the panel and the journal.
-	zoneInfo = true,           -- the lines under a zone's name as you hover it on the map
+	-- Zone info (Map\Zones.lua): in a box on the world map, in the panel and the journal.
+	zoneInfo = true,           -- the box on the map for the zone you hover
+	zoneBoxPlace = "BOTTOMLEFT", -- where it sits: one of Zones.lua's ZONE_BOX_PLACES, or "CUSTOM" (zoneBoxSpot)
 	zoneLevels = true,         -- its level range, coloured against yours
 	zoneSide = true,           -- Alliance, Horde or contested
 	zoneDungeons = true,       -- its dungeons and raids with their levels
 	zoneFishing = true,        -- the fishing skill it needs
-	zoneNodes = false,         -- the herbs and ores that grow there
-	zonePools = false,         -- its fishing pools
-	zoneTextSize = 13,         -- the lines' font size
+	zoneNodes = true,          -- the herbs and ores that grow there
+	zonePools = true,          -- its fishing pools
+	zoneTextSize = 13,         -- the box's font size
 	panel = true,              -- the current zone panel (Map\Panel.lua)
 	panelCombat = true,        -- hide it in combat
-	panelPlace = "TOPRIGHT",   -- where it sits: one of Panel.lua's PLACES
+	panelPlace = "TOPRIGHT",   -- where it sits: one of Panel.lua's PANEL_PLACES, or "CUSTOM" (panelSpot)
 	-- Journal (Journal.lua)
 	journalSkillUps = false,   -- herbs and ores: only what can still raise your skill
 	journalMyLevel = false,    -- dungeons and zones: none far above your level

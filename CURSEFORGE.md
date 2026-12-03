@@ -13,15 +13,15 @@ One addon for playing WoW Forever with a controller. It fixes the small things t
 ## On the world map
 
 - **Flight masters**: your side's and the neutral ones, on the world, continent and zone maps. Ones you haven't found yet are greyed. Hover one to see where it flies, drawn along the real flight paths.
-- **Boats, zeppelins and the Deeprun Tram**: an icon at each dock that says where it goes. Hover it to see the crossing drawn, across to the other continent on the world map. Forever's new routes are there too.
+- **Boats, zeppelins and the Deeprun Tram**: an icon in each town with a dock, saying where its boats go. Hover it to see the crossings drawn, across to the other continent on the world map and off the edge of a continent map. Forever's new routes are there too.
 - **Dungeon and raid entrances**: on zone and continent maps, with the instances behind each and their levels. Blackrock Mountain lists all five behind it, Dire Maul its three wings.
-- **Zone info**: point at a zone to see its level range (coloured against your level), whose territory it is, the fishing skill it needs and the skill at which nothing gets away, and its dungeons and raids. Herbs, ores and fishing pools can be added in the settings.
+- **Zone info**: point at a zone and a box shows its level range (coloured against your level), whose territory it is, the fishing skill it needs and the skill at which fish stop getting away, its dungeons and raids, and its herbs, ores and fishing pools with the skill each needs. The box sits in a corner of the map, or anywhere you drag it.
 
 It all works with the controller's map cursor as well as the mouse.
 
 ## Current zone panel
 
-A small panel shows the same zone info for wherever you are. It hides in combat, and you can drag it anywhere or pick a spot in the settings.
+A small panel under the minimap shows the same zone info for wherever you are. It hides in combat, and you can drag it anywhere, pick a spot in the settings or turn it off.
 
 ## Zone journal
 

@@ -199,11 +199,84 @@ function Map.HideRoutes(pin)
 end
 
 ------------------------------------------------------------------------------
+-- Boxes (the zone panel, the map's zone info box): ours, on UIParent, dragged with the mouse
+------------------------------------------------------------------------------
+
+-- A dark box with a title and lines. Dragged, it's anchored by the screen corner it was left nearest (so it grows
+-- away from that corner) and Moved(spot) gets that place: { point, x, y } on UIParent.
+function Map.Box(name, Moved)
+	local box = CreateFrame("Frame", name, UIParent, "BackdropTemplate")
+	box:SetBackdrop({
+		bgFile = "Interface\\Buttons\\WHITE8X8",
+		edgeFile = "Interface\\Tooltips\\UI-Tooltip-Border",
+		edgeSize = 12,
+		insets = { left = 3, right = 3, top = 3, bottom = 3 },
+	})
+	box:SetBackdropColor(0.04, 0.04, 0.05, 0.8)
+	box:SetBackdropBorderColor(0.5, 0.42, 0.2, 0.8)
+	box:SetClampedToScreen(true)
+	box:SetMovable(true)
+	box:SetDontSavePosition(true) -- our settings place it, not the client's layout cache
+	box:EnableMouse(true)
+	box:RegisterForDrag("LeftButton")
+	box:SetScript("OnDragStart", box.StartMoving)
+	box:SetScript("OnDragStop", function(self)
+		self:StopMovingOrSizing()
+		local left, bottom, width, height = self:GetRect()
+		local screenWidth, screenHeight = UIParent:GetSize()
+		local top = bottom + height / 2 > screenHeight / 2
+		local right = left + width / 2 > screenWidth / 2
+		local x = right and left + width - screenWidth or left
+		local y = top and bottom + height - screenHeight or bottom
+		local spot = { (top and "TOP" or "BOTTOM") .. (right and "RIGHT" or "LEFT"), math.floor(x + 0.5),
+			math.floor(y + 0.5) }
+		self:ClearAllPoints()
+		self:SetPoint(spot[1], UIParent, spot[1], spot[2], spot[3])
+		Moved(spot)
+	end)
+	box.title = box:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+	box.title:SetPoint("TOPLEFT", 10, -8)
+	box.title:SetPoint("TOPRIGHT", -10, -8)
+	box.title:SetJustifyH("LEFT")
+	box.text = box:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+	box.text:SetPoint("TOPLEFT", box.title, "BOTTOMLEFT", 0, -4)
+	box.text:SetPoint("TOPRIGHT", box.title, "BOTTOMRIGHT", 0, -4)
+	box.text:SetJustifyH("LEFT")
+	box.text:SetSpacing(2)
+	return box
+end
+
+-- The box shows `title` and `lines`, its height fitted to them. Only while it's shown: a hidden frame's strings
+-- measure wrong (EllesmereUI found it).
+function Map.FillBox(box, title, lines)
+	box.title:SetText(title or "")
+	box.text:SetText(table.concat(lines, "\n"))
+	box:SetHeight(box.title:GetStringHeight() + box.text:GetStringHeight() + 20)
+end
+
+-- Puts the box where the player chose: one of `places` ({ setting, label, point, x, y, Anchor, anchorPoint }: Anchor
+-- gives the frame it's placed on, else UIParent), or "CUSTOM", where it was dragged (`spot`). Else the first place.
+function Map.PlaceBox(box, places, chosen, spot)
+	box:ClearAllPoints()
+	if chosen == "CUSTOM" and type(spot) == "table" then
+		box:SetPoint(spot[1], UIParent, spot[1], spot[2], spot[3])
+		return
+	end
+	local place = places[1]
+	for _, each in ipairs(places) do
+		if each[1] == chosen then place = each end
+	end
+	local anchor = place[6] and place[6]()
+	box:SetPoint(place[3], anchor or UIParent, anchor and place[7] or place[3], place[4], place[5])
+end
+
+------------------------------------------------------------------------------
 -- Pins
 ------------------------------------------------------------------------------
 
 -- A pin frame of ours: an icon, mouse motion only (clicks go on to the map), Enter(pin) on hover by the mouse or the
--- soft cursor (MapPins pad = true). The tooltip is MapPins' own, never GameTooltip (the soft cursor's pins use that).
+-- soft cursor, both through MapPins' watcher (pad = true), so of pins that overlap the nearest middle wins. The
+-- tooltip is MapPins' own, never GameTooltip (the soft cursor's pins use that).
 function Map.PinMaker(Enter)
 	local function Leave(pin)
 		Map.HideRoutes(pin)

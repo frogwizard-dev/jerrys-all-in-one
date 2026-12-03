@@ -1,18 +1,24 @@
 -- The current zone panel: the zone you're in, with its zone info lines (Zones.lua, the same settings as the
--- map's), small, out of the way, hidden in combat if wanted. Our own frame on UIParent. Worked out again only
--- when the zone, your level or your skills change.
+-- map's), small, out of the way, hidden in combat if wanted. Our own box on UIParent (Map.Box). Worked out again
+-- only when the zone, your level or your skills change.
 local _, ns = ...
+local Map = ns.Map
 
--- Where it can sit: [setting] = { label, point, x, y } (on UIParent). Dragged with the mouse, it stays put.
+-- Where it can sit: { setting, label, point, x, y, Anchor, anchorPoint } (Map.PlaceBox). Under the minimap it's placed
+-- on the minimap itself, so it follows the minimap's size (UI scale, Edit Mode) and any addon that moves it; the
+-- offsets clear the minimap's border. Dragged with the mouse, it stays where it's left.
+local function MinimapFrame()
+	return Minimap
+end
 ns.PANEL_PLACES = {
-	{ "TOPRIGHT", "Top right, under the minimap", "TOPRIGHT", -18, -230 },
+	{ "TOPRIGHT", "Under the minimap", "TOPRIGHT", 8, -20, MinimapFrame, "BOTTOMRIGHT" },
 	{ "TOPLEFT", "Top left", "TOPLEFT", 18, -120 },
 	{ "LEFT", "Left side", "LEFT", 18, 80 },
 	{ "RIGHT", "Right side", "RIGHT", -18, 80 },
 	{ "TOP", "Top middle", "TOP", 0, -60 },
 }
 
-local frame, title, text
+local frame
 local queued = false
 local drawnKey -- what the panel shows now was worked out from: zone, level, gathering skills, settings
 local settingsCount = 0
@@ -31,23 +37,6 @@ local function CurrentZone()
 	end
 end
 
-local function Place()
-	frame:ClearAllPoints()
-	local saved = ns.db.panelSpot
-	if ns.db.panelPlace == "CUSTOM" and type(saved) == "table" then
-		frame:SetPoint(saved[1], UIParent, saved[1], saved[2], saved[3])
-		return
-	end
-	for _, place in ipairs(ns.PANEL_PLACES) do
-		if place[1] == ns.db.panelPlace then
-			frame:SetPoint(place[3], UIParent, place[3], place[4], place[5])
-			return
-		end
-	end
-	local place = ns.PANEL_PLACES[1]
-	frame:SetPoint(place[3], UIParent, place[3], place[4], place[5])
-end
-
 local function Draw()
 	queued = false
 	if not frame then return end
@@ -56,19 +45,17 @@ local function Draw()
 		return
 	end
 	local mapID, name = CurrentZone()
-	local Map = ns.Map
-	-- Weapon skill-ups and subzones change nothing here: only drawn again when what it shows could differ.
+	-- Weapon skill-ups and subzones change nothing here: only drawn again when what it shows could differ (or it was
+	-- hidden: it's measured while shown).
 	local key = (mapID or 0) .. ":" .. (UnitLevel("player") or 0) .. ":" .. (Map.Skill(Map.HERBALISM) or 0) .. ":"
 		.. (Map.Skill(Map.MINING) or 0) .. ":" .. (Map.Skill(Map.FISHING) or 0) .. ":" .. settingsCount
-	if key ~= drawnKey then
-		drawnKey = key
-		local lines = mapID and ns.Zones.Lines(mapID) or {}
-		frame.empty = #lines == 0
-		title:SetText(name or "")
-		text:SetText(table.concat(lines, "\n"))
-		frame:SetHeight(title:GetStringHeight() + text:GetStringHeight() + 20)
+	if key == drawnKey and frame:IsShown() then return end
+	drawnKey = key
+	local lines = mapID and ns.Zones.Lines(mapID) or {}
+	frame:SetShown(#lines > 0)
+	if #lines > 0 then
+		Map.FillBox(frame, name, lines)
 	end
-	frame:SetShown(not frame.empty)
 end
 
 -- Bursts of zone and skill news come as one redraw on the next frame.
@@ -80,40 +67,12 @@ local function Queue()
 end
 
 local function Build()
-	frame = CreateFrame("Frame", "JerrysAIOZonePanel", UIParent, "BackdropTemplate")
-	frame:SetSize(250, 60)
+	frame = Map.Box("JerrysAIOZonePanel", function(spot)
+		ns.db.panelSpot, ns.db.panelPlace = spot, "CUSTOM"
+	end)
+	frame:SetWidth(250)
 	frame:SetFrameStrata("LOW")
-	frame:SetBackdrop({
-		bgFile = "Interface\\Buttons\\WHITE8X8",
-		edgeFile = "Interface\\Tooltips\\UI-Tooltip-Border",
-		edgeSize = 12,
-		insets = { left = 3, right = 3, top = 3, bottom = 3 },
-	})
-	frame:SetBackdropColor(0.04, 0.04, 0.05, 0.7)
-	frame:SetBackdropBorderColor(0.5, 0.42, 0.2, 0.8)
-	frame:SetClampedToScreen(true)
-	frame:SetMovable(true)
-	frame:EnableMouse(true)
-	frame:RegisterForDrag("LeftButton")
-	frame:SetScript("OnDragStart", function(self)
-		if not InCombatLockdown() then self:StartMoving() end
-	end)
-	frame:SetScript("OnDragStop", function(self)
-		self:StopMovingOrSizing()
-		local point, _, _, x, y = self:GetPoint(1)
-		ns.db.panelSpot = { point, math.floor(x + 0.5), math.floor(y + 0.5) }
-		ns.db.panelPlace = "CUSTOM"
-	end)
-	title = frame:CreateFontString(nil, "OVERLAY", "GameFontNormal")
-	title:SetPoint("TOPLEFT", 10, -8)
-	title:SetPoint("TOPRIGHT", -10, -8)
-	title:SetJustifyH("LEFT")
-	text = frame:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
-	text:SetPoint("TOPLEFT", title, "BOTTOMLEFT", 0, -4)
-	text:SetPoint("TOPRIGHT", title, "BOTTOMRIGHT", 0, -4)
-	text:SetJustifyH("LEFT")
-	text:SetSpacing(2)
-	Place()
+	frame:Hide()
 end
 
 local events = CreateFrame("Frame")
@@ -133,7 +92,7 @@ local function Apply()
 			for _, event in ipairs(COMBAT_EVENTS) do events:RegisterEvent(event) end
 		end
 		settingsCount = settingsCount + 1
-		Place()
+		Map.PlaceBox(frame, ns.PANEL_PLACES, ns.db.panelPlace, ns.db.panelSpot)
 		Queue()
 	elseif frame then
 		frame:Hide()

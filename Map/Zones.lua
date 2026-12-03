@@ -1,7 +1,7 @@
 -- Zone info: a zone's level range, side, fishing skill, dungeons, herbs, ores and fishing pools, as lines of
--- text. The world map shows them under a zone's name as you hover it (with the mouse or the gamepad's cursor),
--- the panel for the zone you're in, the journal for any zone. The map's own name label is left alone: our lines
--- are a frame of ours under it, worked out from where the cursor is (C_Map, read only).
+-- text. The world map shows them in a box of ours for the zone you hover (with the mouse or the gamepad's cursor),
+-- placed where you like; the panel for the zone you're in, the journal for any zone. What's hovered is worked out
+-- from where the cursor is (C_Map, read only): nothing of the map's own is touched.
 local _, ns = ...
 local Map = ns.Map
 
@@ -26,19 +26,20 @@ function Zones.Dungeons(mapID)
 	return dungeonsIn[mapID]
 end
 
--- "Fishing 55, no getaways at 150", coloured by your fishing skill (red: fish get away nearly always,
--- orange: some do, green: none do).
+-- "Fishing 55 (fish stop getting away at 150)": the skill to fish there, and the skill from which no catch escapes
+-- ("Your fish got away!"). Coloured by your fishing skill: red, under the first; orange, some get away; green, none.
 local function FishingText(base, skill, label)
 	local need, sure = math.max(1, base), base + 95
 	local color = "|cffffffff"
 	if skill then
 		color = skill < need and "|cffff2020" or skill < sure and "|cffff8040" or "|cff40c040"
 	end
-	return color .. (label or "Fishing") .. " " .. need .. "|r, no getaways at " .. sure
+	return color .. (label or "Fishing") .. " " .. need .. "|r |cff909090(fish stop getting away at " .. sure .. ")|r"
 end
 
--- The names of the nodes of one kind (1 herb, 2 ore, 3 pool) in a zone, most spawns first, coloured by your skill
--- (a pool by this zone's fishing skill: any fish here bites at it).
+-- The nodes of one kind (1 herb, 2 ore, 3 pool) in a zone, most spawns first, each with the skill it needs and
+-- coloured by yours. A pool has no skill of its own: it's coloured by this zone's fishing skill (any fish here bites
+-- at it).
 local SKILL_LINES = { Map.HERBALISM, Map.MINING, Map.FISHING }
 local function NodeText(mapID, kind, limit)
 	local spawns = ns.ZONE_NODES[mapID] -- node kind, spawn count, ...
@@ -52,8 +53,11 @@ local function NodeText(mapID, kind, limit)
 	for i = 1, #spawns - 1, 2 do
 		local node = ns.NODE_KINDS[spawns[i]]
 		if node[2] == kind then
-			local color = kind == 3 and Map.PoolColor(skill, poolNeed or node[3]) or Map.SkillColor(skill, node[3])
-			parts[#parts + 1] = color .. node[1] .. "|r |cff909090" .. spawns[i + 1] .. "|r"
+			if kind == 3 then
+				parts[#parts + 1] = Map.PoolColor(skill, poolNeed or node[3]) .. node[1] .. "|r"
+			else
+				parts[#parts + 1] = Map.SkillColor(skill, node[3]) .. node[1] .. " " .. node[3] .. "|r"
+			end
 			if #parts >= limit then
 				break
 			end
@@ -116,15 +120,31 @@ function Zones.Lines(mapID, all)
 end
 
 ------------------------------------------------------------------------------
--- On the world map, under the zone's name
+-- On the world map: a box of ours, where the player puts it
 ------------------------------------------------------------------------------
 
+-- Where the box can sit: a corner of the map's area, or anywhere on screen once dragged (Map.PlaceBox).
+local function MapArea()
+	return WorldMapFrame:GetCanvasContainer()
+end
+ns.ZONE_BOX_PLACES = {
+	{ "BOTTOMLEFT", "Bottom left of the map", "BOTTOMLEFT", 8, 8, MapArea, "BOTTOMLEFT" },
+	{ "BOTTOMRIGHT", "Bottom right of the map", "BOTTOMRIGHT", -8, 8, MapArea, "BOTTOMRIGHT" },
+	{ "TOPLEFT", "Top left of the map", "TOPLEFT", 8, -8, MapArea, "TOPLEFT" },
+	{ "TOPRIGHT", "Top right of the map", "TOPRIGHT", -8, -8, MapArea, "TOPRIGHT" },
+}
+
 local CHECK_EVERY = 0.05
-local frame, text, shownFor, shownTitled
+local driver, box
+local shownFor, shownOn -- the zone the box shows, and the map it was picked on
 local lastMap, lastU, lastV
 
+-- The text size setting, and the box's width to go with it.
 local function Font()
-	text:SetFont(STANDARD_TEXT_FONT, ns.db.zoneTextSize, "OUTLINE")
+	local size = ns.db.zoneTextSize
+	box.title:SetFont(STANDARD_TEXT_FONT, size + 1, "")
+	box.text:SetFont(STANDARD_TEXT_FONT, size, "")
+	box:SetWidth(size * 24)
 end
 
 -- Where the cursor is on the canvas (0-1 each way), or nil off the map: the soft cursor while it moved last or the
@@ -153,34 +173,41 @@ local function Cursor(map)
 	return (x / scale - left) / width, (top - y / scale) / height
 end
 
-local function Show(mapID, titled)
-	titled = titled and true or false
-	if mapID == shownFor and titled == shownTitled then
+-- The box shows `mapID`'s zone info (hidden when it has none), picked on the map `onMap`.
+local function Show(mapID, onMap)
+	shownOn = mapID and onMap
+	if mapID == shownFor then
 		return
 	end
-	shownFor, shownTitled = mapID, titled
+	shownFor = mapID
 	local lines = mapID and Zones.Lines(mapID) or {}
-	if mapID and titled and #lines > 0 then
-		local mapInfo = C_Map.GetMapInfo(mapID)
-		if mapInfo and mapInfo.name then
-			table.insert(lines, 1, "|cffffd100" .. mapInfo.name .. "|r")
-		end
-	end
-	if #lines == 0 then
-		frame.Back:Hide()
-		text:SetText("")
+	local mapInfo = mapID and C_Map.GetMapInfo(mapID)
+	if #lines == 0 or not mapInfo then
+		box:Hide()
 		return
 	end
-	text:SetText(table.concat(lines, "\n"))
-	frame.Back:Show()
+	box:Show()
+	Map.FillBox(box, mapInfo.name, lines)
+end
+
+-- Off the map, over the sea or between zones, the box keeps the last zone while the map stays on the same map: it
+-- doesn't flicker from zone to zone, and the mouse can reach it wherever it was put.
+local function Keep(mapID)
+	if mapID ~= shownOn then
+		Show(nil)
+	end
 end
 
 local function Check(map)
+	-- The mouse on the box (to drag it) keeps what it shows; not while the gamepad's cursor is the one in use.
+	if box:IsShown() and box:IsMouseOver() and not FrogLib.MapPins.SoftCursor() then
+		return
+	end
 	local mapID = map:GetMapID()
 	local u, v = Cursor(map)
 	if not (mapID and u) then
 		lastMap = nil
-		return Show(nil)
+		return Keep(mapID)
 	end
 	-- Nothing moved: nothing to look up.
 	if mapID == lastMap and u == lastU and v == lastV then
@@ -189,48 +216,48 @@ local function Check(map)
 	lastMap, lastU, lastV = mapID, u, v
 	local under = C_Map.GetMapInfoAtPosition(mapID, u, v)
 	if under and under.mapID ~= mapID then
-		-- Over a zone on a continent (or a city on a zone map): the map names it, we add our lines.
-		return Show(under.mapID, false)
+		-- Over a zone on a continent, or a city on a zone map.
+		return Show(under.mapID, mapID)
 	end
 	if Map.Kind(mapID) == 3 then
-		-- Over a zone's own map: nobody names it, so our lines start with its name.
-		return Show(mapID, true)
+		-- Anywhere on a zone's own map.
+		return Show(mapID, mapID)
 	end
-	Show(nil)
+	Keep(mapID)
+end
+
+local function Place()
+	Map.PlaceBox(box, ns.ZONE_BOX_PLACES, ns.db.zoneBoxPlace, ns.db.zoneBoxSpot)
 end
 
 local function Build()
 	local map = WorldMapFrame
-	if frame or not (map and map.GetCanvasContainer) then
+	if driver or not (map and map.GetCanvasContainer) then
 		return
 	end
-	frame = CreateFrame("Frame", nil, map:GetCanvasContainer())
-	frame:SetSize(1, 1)
-	frame:SetPoint("TOP", map:GetCanvasContainer(), "TOP", 0, -56)
-	frame:SetFrameStrata("HIGH")
-	text = frame:CreateFontString(nil, "OVERLAY")
-	text:SetPoint("TOP")
-	text:SetWidth(460)
-	text:SetJustifyH("CENTER")
-	text:SetSpacing(2)
+	box = Map.Box("JerrysAIOZoneBox", function(spot)
+		ns.db.zoneBoxSpot, ns.db.zoneBoxPlace = spot, "CUSTOM"
+	end)
+	box:SetFrameStrata("FULLSCREEN_DIALOG") -- over the map (HIGH, or what the game's rules make it), under pin tips
+	box:Hide()
 	Font()
-	frame.Back = frame:CreateTexture(nil, "BACKGROUND")
-	frame.Back:SetColorTexture(0, 0, 0, 0.45)
-	frame.Back:SetPoint("TOPLEFT", text, "TOPLEFT", -8, 5)
-	frame.Back:SetPoint("BOTTOMRIGHT", text, "BOTTOMRIGHT", 8, -5)
-	frame.Back:Hide()
+	Place()
+	-- On the map's area, so it runs only while the map shows: what's under the cursor, 20 times a second.
+	driver = CreateFrame("Frame", nil, map:GetCanvasContainer())
+	driver:SetSize(1, 1)
+	driver:SetPoint("TOPLEFT")
 	local elapsed = 0
-	frame:SetScript("OnUpdate", function(_, sinceLast)
+	driver:SetScript("OnUpdate", function(_, sinceLast)
 		elapsed = elapsed + sinceLast
 		if elapsed < CHECK_EVERY then return end
 		elapsed = 0
 		Check(map)
 	end)
-	frame:SetScript("OnHide", function()
+	driver:SetScript("OnHide", function()
 		lastMap = nil
 		Show(nil)
 	end)
-	frame:SetShown(ns.db.zoneInfo)
+	driver:SetShown(ns.db.zoneInfo)
 end
 
 ns.OnLogin(function()
@@ -249,9 +276,15 @@ ns.OnLogin(function()
 end)
 
 ns.OnRefresh(function()
-	if frame then
+	if driver then
 		Font()
-		shownFor, lastMap = false, nil -- drawn again with the new settings
-		frame:SetShown(ns.db.zoneInfo)
+		Place()
+		-- Drawn again with the new settings (now, if it shows: the mouse may be resting on it).
+		local zone = shownFor
+		shownFor, lastMap = false, nil
+		if zone and box:IsShown() then
+			Show(zone, shownOn)
+		end
+		driver:SetShown(ns.db.zoneInfo)
 	end
 end)

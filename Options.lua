@@ -8,12 +8,13 @@ local WIDTH = 600
 
 local ButtonChoices = ns.Buttons.Choices
 
-local function PanelPlaces()
+-- A box's places (Panel.lua's or Zones.lua's) as choices, with "where you dragged it" once it has been.
+local function Places(places, setting)
 	local choices = {}
-	for _, place in ipairs(ns.PANEL_PLACES) do
+	for _, place in ipairs(places) do
 		choices[#choices + 1] = { place[1], place[2] }
 	end
-	if ns.db.panelPlace == "CUSTOM" then
+	if ns.db[setting] == "CUSTOM" then
 		choices[#choices + 1] = { "CUSTOM", "Where you dragged it" }
 	end
 	return choices
@@ -118,11 +119,14 @@ local MAP = {
 
 local ZONE = {
 	{ header = "On the world map" },
-	{ key = "zoneInfo", label = "Zone info under a zone's name", bool = true,
-		tip = "Hover a zone on the continent map (or anywhere on a zone's own map) "
-			.. "and what's below shows under its name." },
+	{ key = "zoneInfo", label = "Zone info box", bool = true,
+		tip = "Hover a zone on a continent map (or anywhere on a zone's own map) and a box shows what's below. "
+			.. "Drag the box with the mouse to put it anywhere." },
+	{ key = "zoneBoxPlace", label = "Where the box sits",
+		choices = function() return Places(ns.ZONE_BOX_PLACES, "zoneBoxPlace") end,
+		tip = "Pick a corner of the map, or drag the box with the mouse." },
 	{ key = "zoneTextSize", label = "Text size", range = { 10, 18, 1 },
-		tip = "The size of the zone info on the map." },
+		tip = "The size of the box's text." },
 
 	{ header = "What it shows (map and panel)" },
 	{ key = "zoneLevels", label = "Level range", bool = true,
@@ -137,17 +141,19 @@ local ZONE = {
 	{ key = "zoneDungeons", label = "Dungeons and raids", bool = true,
 		tip = "The instances entered from the zone, with their levels." },
 	{ key = "zoneNodes", label = "Herbs and ores", bool = true,
-		tip = "What grows and what can be mined there, most spawns first, "
+		tip = "What grows and what can be mined there, the commonest first, each with the skill it needs, "
 			.. "coloured against your Herbalism and Mining." },
 	{ key = "zonePools", label = "Fishing pools", bool = true,
 		tip = "The fishing pools found there, most first." },
 
 	{ header = "Current zone panel" },
 	{ key = "panel", label = "Show the panel", bool = true,
-		tip = "A small panel with the zone you're in and its zone info. Drag it with the mouse to move it." },
+		tip = "A small panel with the zone you're in and its zone info, under the minimap to start with. "
+			.. "Drag it with the mouse to move it." },
 	{ key = "panelCombat", label = "Hide it in combat", bool = true,
 		tip = "Out of the way while you fight." },
-	{ key = "panelPlace", label = "Where it sits", choices = PanelPlaces,
+	{ key = "panelPlace", label = "Where it sits",
+		choices = function() return Places(ns.PANEL_PLACES, "panelPlace") end,
 		tip = "Pick a spot, or drag the panel with the mouse." },
 
 	{ header = "Zone journal" },
