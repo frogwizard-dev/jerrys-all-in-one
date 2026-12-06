@@ -15,7 +15,7 @@ One addon for playing WoW Forever with a controller. It fixes the small things t
 - **Flight masters**: your side's and the neutral ones, on the world, continent and zone maps. Ones you haven't found yet are greyed. Hover one to see where it flies, drawn along the real flight paths.
 - **Boats, zeppelins and the Deeprun Tram**: an icon in each town with a dock, saying where its boats go. Hover it to see the crossings drawn, across to the other continent on the world map and off the edge of a continent map. Forever's new routes are there too.
 - **Dungeon and raid entrances**: on zone and continent maps, with the instances behind each and their levels. Blackrock Mountain lists all five behind it, Dire Maul its three wings.
-- **Zone info**: point at a zone and a box shows its level range (coloured against your level), whose territory it is, the fishing skill it needs and the skill at which fish stop getting away, its dungeons and raids, and its herbs, ores and fishing pools with the skill each needs. The box sits in a corner of the map, or anywhere you drag it.
+- **Zone info**: point at a zone and a box shows its level range (coloured against your level), whose territory it is, the fishing skill it needs and the skill at which fish stop getting away, its dungeons and raids, and its herbs, ores and fishing pools with the skill each needs, coloured by yours: red if you can't gather it, orange to green while it still raises your skill, grey once it doesn't. The box sits in a corner of the map, or anywhere you drag it.
 
 It all works with the controller's map cursor as well as the mouse.
 
@@ -47,13 +47,17 @@ The D-pad picks, LB and RB change the tab, X filters (only what still raises you
 
 Every button can be moved to another stick click or combination in the settings, and a button guide shows them on your first login with the gamepad UI on. If Improved Forever is installed, the buttons start unset so the two don't clash.
 
+## At the auction house
+
+Ctrl+click an item, in the auction house's lists or your bags, to see it in a window beside the auction house. The auction house stays open: Blizzard's dressing room closes it whenever there isn't room on screen for both. Gear goes on your character, and more items join it until you press Reset; mounts and companions show on their own. Drag to turn the model, and use the mouse wheel to zoom. This needs the mouse: with the gamepad interface on, Ctrl+click still opens Blizzard's dressing room.
+
 ## Coming from Gamepad QoL
 
 Gamepad QoL is now part of this addon and gets no more updates. Keep both on for one login: your Gamepad QoL settings are copied across, and until you turn Gamepad QoL off it keeps doing its job while this one waits. Then turn Gamepad QoL off in the AddOns list and reload.
 
 ## Settings
 
-`/jerry` or `/aio` opens the settings in a window made for the controller: LB and RB change the page (Gamepad, Map, Zone info), the D-pad picks and changes, B closes. The mouse works too. It's also under Options > AddOns.
+`/jerry` or `/aio` opens the settings in a window made for the controller: LB and RB change the page (Gamepad, Map, Zone info, Auction house), the D-pad picks and changes, B closes. The mouse works too. It's also under Options > AddOns.
 
 ## Credits
 

@@ -113,37 +113,65 @@ function Map.LowestFirst(first, second)
 	return first[1] < second[1]
 end
 
--- Your skill in a profession (skill line 182 Herbalism, 186 Mining, 356 Fishing), or nil without it.
--- Read once per change of your skills (SKILL_LINES_CHANGED), then kept.
-local skills -- [skill line] = rank
+Map.HERBALISM, Map.MINING, Map.FISHING = 182, 186, 356
+
+-- Your skill in a profession (skill line 182 Herbalism, 186 Mining, 356 Fishing): its rank and the bonus on top (gear,
+-- enchants, food and drink), or nil without it. Read once per change of your skills or gear, then kept.
+local skills -- [skill line] = { rank, bonus }
 local skillsLoaded = false -- the game has said once that skills changed: an empty answer is a real one from then on
 local skillWatch = CreateFrame("Frame")
 skillWatch:RegisterEvent("SKILL_LINES_CHANGED")
-skillWatch:SetScript("OnEvent", function()
-	skills, skillsLoaded = nil, true
+skillWatch:RegisterEvent("PLAYER_EQUIPMENT_CHANGED")
+skillWatch:SetScript("OnEvent", function(_, event)
+	skills = nil
+	if event == "SKILL_LINES_CHANGED" then
+		skillsLoaded = true
+	end
 end)
 
-function Map.Skill(line)
-	if skills then
-		return skills[line]
-	end
+-- Forever keeps each gathering skill twice: the profession and a line under it (2944, 2946, 2943) that its training
+-- teaches and some bonuses go on (Goldthorn Tea's +15 Herbalism; gear's go on the profession). Of the two, the higher
+-- rank and the bigger bonus: whether one's bonus already holds the other's isn't known, so they aren't added.
+local UNDER = { [Map.HERBALISM] = 2944, [Map.MINING] = 2946, [Map.FISHING] = 2943 }
+local NONE = {}
+
+-- Forever's skill list by ID (what its character sheet reads), else the professions API.
+local function ReadSkills()
 	local found = {}
-	if GetProfessions and GetProfessionInfo then
+	local ByID = C_SkillInfo and C_SkillInfo.GetSkillLineInfoByID
+	if ByID then
+		for line, under in pairs(UNDER) do
+			local own, child = ByID(line) or NONE, ByID(under) or NONE
+			local rank = math.max(own.rank or 0, child.rank or 0)
+			if rank > 0 then
+				found[line] = { rank, math.max(own.modifier or 0, child.modifier or 0) }
+			end
+		end
+	end
+	if not next(found) and GetProfessions and GetProfessionInfo then
 		local slots = { GetProfessions() }
 		for i = 1, 6 do
 			if slots[i] then
-				local _, _, rank, _, _, _, skillLine = GetProfessionInfo(slots[i])
-				if skillLine then
-					found[skillLine] = rank
+				local _, _, rank, _, _, _, skillLine, bonus = GetProfessionInfo(slots[i])
+				if skillLine and rank then
+					found[skillLine] = { rank, bonus or 0 }
 				end
 			end
 		end
 	end
+	return found
+end
+
+function Map.Skill(line)
+	local found = skills or ReadSkills()
 	-- Nothing read early in a login: asked again next time.
-	if skillsLoaded or next(found) then
+	if not skills and (skillsLoaded or next(found)) then
 		skills = found
 	end
-	return found[line]
+	local skill = found[line]
+	if skill then
+		return skill[1], skill[2]
+	end
 end
 
 -- A fishing pool's colour: red while your fishing is under what its easiest zone needs, else white (pools
@@ -152,29 +180,33 @@ function Map.PoolColor(skill, need)
 	return skill and skill < need and "|cffff2020" or "|cffffffff"
 end
 
-Map.HERBALISM, Map.MINING, Map.FISHING = 182, 186, 356
-
--- How a gathering skill stands against what a node needs: red (can't yet), orange, yellow, green (still
--- raises your skill), grey (no more skill from it). Unknown skill: plain white.
-function Map.SkillColor(skill, need)
-	if not skill then
-		return "|cffffffff"
-	end
-	if skill < need then
+-- How your gathering skill (rank and bonus, Map.Skill's) stands against what a node needs: red, you can't gather it
+-- (not learned, or too low even with the bonus); then by your rank alone (a bonus lets you gather sooner, it doesn't
+-- learn for you): orange, yellow, green (it still raises your skill), grey (no more skill from it).
+function Map.SkillColor(rank, need, bonus)
+	if not rank or rank + (bonus or 0) < need then
 		return "|cffff2020"
-	elseif skill < need + 25 then
+	elseif rank < need + 25 then
 		return "|cffff8040"
-	elseif skill < need + 50 then
+	elseif rank < need + 50 then
 		return "|cffffff00"
-	elseif skill < need + 100 then
+	elseif rank < need + 100 then
 		return "|cff40c040"
 	end
 	return "|cff808080"
 end
 
 -- Whether a node still raises your skill (you can gather it and it isn't grey).
-function Map.SkillUp(skill, need)
-	return skill ~= nil and skill >= need and skill < need + 100
+function Map.SkillUp(rank, need, bonus)
+	return rank ~= nil and rank + (bonus or 0) >= need and rank < need + 100
+end
+
+-- "you have 70 +5" (your rank and bonus), or "not learned".
+function Map.SkillText(rank, bonus)
+	if not rank then
+		return "not learned"
+	end
+	return "you have " .. rank .. ((bonus or 0) ~= 0 and string.format(" %+d", bonus) or "")
 end
 
 ------------------------------------------------------------------------------

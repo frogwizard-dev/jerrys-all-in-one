@@ -1,6 +1,7 @@
--- The settings, in three pages (Gamepad, Map, Zone info) in a window of our own for the controller (NAV, bound only
--- while it's open) or the mouse. Not Blizzard's Settings window: it calls addon code while it works, and closing it
--- then gets Forever's protected SetPreferredGamepadInteractTarget forbidden (Improved Forever has its own window too).
+-- The settings, in four pages (Gamepad, Map, Zone info, Auction house) in a window of our own for the controller
+-- (NAV, bound only while it's open) or the mouse. Not Blizzard's Settings window: it calls addon code while it works,
+-- and closing it then gets Forever's protected SetPreferredGamepadInteractTarget forbidden (Improved Forever has its
+-- own window too).
 local _, ns = ...
 
 local ROW_HEIGHT = 26
@@ -141,8 +142,9 @@ local ZONE = {
 	{ key = "zoneDungeons", label = "Dungeons and raids", bool = true,
 		tip = "The instances entered from the zone, with their levels." },
 	{ key = "zoneNodes", label = "Herbs and ores", bool = true,
-		tip = "What grows and what can be mined there, the commonest first, each with the skill it needs, "
-			.. "coloured against your Herbalism and Mining." },
+		tip = "What grows and what can be mined there, the commonest first, each with the skill it needs and your own "
+			.. "Herbalism and Mining beside them. Red: you can't gather it. Orange, yellow and green: it raises your "
+			.. "skill (orange every time, green now and then). Grey: no more skill from it." },
 	{ key = "zonePools", label = "Fishing pools", bool = true,
 		tip = "The fishing pools found there, most first." },
 
@@ -164,10 +166,20 @@ local ZONE = {
 		tip = "Opens and closes the zone journal." },
 }
 
+local AUCTION = {
+	{ header = "Trying items on" },
+	{ key = "auctionPreview", label = "Try items on beside the auction house", bool = true,
+		tip = "Ctrl+click an item at the auction house, in its lists or your bags, to see it in a window beside the "
+			.. "auction house, which stays open (Blizzard's dressing room closes it when there isn't room for both). "
+			.. "Gear goes on your character and more items join it until Reset; mounts and companions show on their "
+			.. "own. Not with the gamepad interface on." },
+}
+
 local PAGES = {
 	{ label = "Gamepad", rows = ns.aside and ASIDE or GAMEPAD },
 	{ label = "Map", rows = MAP },
 	{ label = "Zone info", rows = ZONE },
+	{ label = "Auction house", rows = AUCTION },
 }
 
 local frame

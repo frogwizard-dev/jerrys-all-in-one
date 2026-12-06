@@ -44,16 +44,16 @@ end
 -- Herbs, ores or pools: each of that kind, with the zones it spawns in.
 local function NodeEntries(current)
 	local listed = {}
-	local skill = Map.Skill(current.skill)
+	local skill, bonus = Map.Skill(current.skill)
 	-- A pool needs no skill of its own: node[3] is the fishing skill of the easiest zone it's in. "Skill-ups only"
 	-- keeps the pools you can fish somewhere.
 	local pools = current.node == 3
 	for index, node in ipairs(ns.NODE_KINDS) do
 		local wanted = not ns.db.journalSkillUps
 			or (pools and skill ~= nil and skill >= node[3])
-			or (not pools and Map.SkillUp(skill, node[3]))
+			or (not pools and Map.SkillUp(skill, node[3], bonus))
 		if node[2] == current.node and wanted then
-			local color = pools and Map.PoolColor(skill, node[3]) or Map.SkillColor(skill, node[3])
+			local color = pools and Map.PoolColor(skill, node[3]) or Map.SkillColor(skill, node[3], bonus)
 			listed[#listed + 1] = {
 				name = color .. node[1] .. "|r",
 				value = "|cffb0b0b0" .. node[3] .. "|r",
@@ -67,7 +67,7 @@ local function NodeEntries(current)
 						end
 					end
 					table.sort(zones, function(first, second) return first[2] > second[2] end)
-					local you = skill and ("  |cff909090(you: " .. skill .. ")|r") or ""
+					local you = "  |cff909090(" .. Map.SkillText(skill, not pools and bonus or 0) .. ")|r"
 					local lines = { pools
 						and ("Fishing " .. color .. node[3] .. "|r in the easiest zone it's in" .. you)
 						or ("Needs " .. color .. node[3] .. " " .. current.skillName .. "|r" .. you),

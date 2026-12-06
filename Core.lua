@@ -51,6 +51,9 @@ ns.DEFAULTS = {
 	-- Journal (Journal.lua)
 	journalSkillUps = false,   -- herbs and ores: only what can still raise your skill
 	journalMyLevel = false,    -- dungeons and zones: none far above your level
+
+	-- Auction house (AuctionPreview.lua)
+	auctionPreview = true,     -- Ctrl+click an item to try it on in a window beside the auction house
 }
 
 local BUTTON_SETTINGS = { "cleanUpButton", "inviteButton", "peekMapButton", "trackQuestButton", "feedPetButton",

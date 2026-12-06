@@ -37,16 +37,20 @@ local function FishingText(base, skill, label)
 	return color .. (label or "Fishing") .. " " .. need .. "|r |cff909090(fish stop getting away at " .. sure .. ")|r"
 end
 
--- The nodes of one kind (1 herb, 2 ore, 3 pool) in a zone, most spawns first, each with the skill it needs and
--- coloured by yours. A pool has no skill of its own: it's coloured by this zone's fishing skill (any fish here bites
--- at it).
-local SKILL_LINES = { Map.HERBALISM, Map.MINING, Map.FISHING }
-local function NodeText(mapID, kind, limit)
+-- The nodes of one kind (1 herb, 2 ore, 3 pool) in a zone as a line, most spawns first, each herb and ore with the
+-- skill it needs and coloured by yours: "Herbalism (you have 11): Peacebloom 1, Earthroot 15". A pool has no skill of
+-- its own: it's coloured by this zone's fishing skill (any fish here bites at it).
+local NODE_LINES = {
+	{ Map.HERBALISM, "Herbalism" },
+	{ Map.MINING, "Mining" },
+	{ Map.FISHING, "Fishing pools" },
+}
+local function NodeLine(mapID, kind, limit)
 	local spawns = ns.ZONE_NODES[mapID] -- node kind, spawn count, ...
 	if not spawns then
 		return nil
 	end
-	local skill = Map.Skill(SKILL_LINES[kind])
+	local rank, bonus = Map.Skill(NODE_LINES[kind][1])
 	local zone = ns.ZONES[mapID]
 	local poolNeed = zone and zone[4] and math.max(1, zone[4])
 	local parts = {}
@@ -54,9 +58,9 @@ local function NodeText(mapID, kind, limit)
 		local node = ns.NODE_KINDS[spawns[i]]
 		if node[2] == kind then
 			if kind == 3 then
-				parts[#parts + 1] = Map.PoolColor(skill, poolNeed or node[3]) .. node[1] .. "|r"
+				parts[#parts + 1] = Map.PoolColor(rank, poolNeed or node[3]) .. node[1] .. "|r"
 			else
-				parts[#parts + 1] = Map.SkillColor(skill, node[3]) .. node[1] .. " " .. node[3] .. "|r"
+				parts[#parts + 1] = Map.SkillColor(rank, node[3], bonus) .. node[1] .. " " .. node[3] .. "|r"
 			end
 			if #parts >= limit then
 				break
@@ -66,7 +70,11 @@ local function NodeText(mapID, kind, limit)
 	if #parts == 0 then
 		return nil
 	end
-	return table.concat(parts, ", ")
+	local label = "|cffffd100" .. NODE_LINES[kind][2]
+	if kind ~= 3 then
+		label = label .. "|r |cff909090(" .. Map.SkillText(rank, bonus) .. ")"
+	end
+	return label .. ":|r " .. table.concat(parts, ", ")
 end
 
 -- The lines for a zone: { text, ... }. all: every line whatever the settings (the journal).
@@ -108,13 +116,11 @@ function Zones.Lines(mapID, all)
 	end
 	local limit = all and 12 or 6
 	if all or db.zoneNodes then
-		local herbs, ores = NodeText(mapID, 1, limit), NodeText(mapID, 2, limit)
-		if herbs then lines[#lines + 1] = "|cffffd100Herbs:|r " .. herbs end
-		if ores then lines[#lines + 1] = "|cffffd100Ores:|r " .. ores end
+		lines[#lines + 1] = NodeLine(mapID, 1, limit)
+		lines[#lines + 1] = NodeLine(mapID, 2, limit)
 	end
 	if all or db.zonePools then
-		local pools = NodeText(mapID, 3, limit)
-		if pools then lines[#lines + 1] = "|cffffd100Fishing pools:|r " .. pools end
+		lines[#lines + 1] = NodeLine(mapID, 3, limit)
 	end
 	return lines
 end

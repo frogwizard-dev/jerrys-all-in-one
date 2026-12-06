@@ -1,5 +1,10 @@
 # Jerry's All-in-one
 
+## 0.1.2
+
+- At the auction house, Ctrl+click an item (in its lists or your bags) to see it in a window beside the auction house, which stays open. Blizzard's dressing room closed the auction house whenever there wasn't room on screen for both. Gear goes on your character, and more items join it until you press Reset; mounts and companions show on their own. Drag to turn the model, and use the mouse wheel to zoom. It stays out of the way while the gamepad interface is on. "Try items on beside the auction house" on the new Auction house settings page turns it off.
+- Zone info's herbs and ores are under Herbalism and Mining, with your skill beside each ("Herbalism (you have 11): Peacebloom 1, Earthroot 15"). Each one's colour says what it does for you: red, you can't gather it (or you haven't learned the profession); orange, yellow or green, it raises your skill (orange every time, green now and then); grey, no more skill from it. Your skill is read the way Forever's character sheet reads it, and a bonus from gear, enchants or Goldthorn Tea counts towards what you can gather. The same colours are in the panel and the zone journal.
+
 ## 0.1.1
 
 - Zone info on the world map is in a box of its own, in a corner of the map (bottom left to start with), so it reads well at any UI scale. Pick another corner in the settings, or drag the box anywhere with the mouse. It keeps the last zone you pointed at while you move over the sea or off the map, until you change maps. "Zone info box" on the Zone info page turns it off.

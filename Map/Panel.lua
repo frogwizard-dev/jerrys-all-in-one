@@ -37,6 +37,12 @@ local function CurrentZone()
 	end
 end
 
+-- A skill's rank and bonus, for the key below.
+local function SkillKey(line)
+	local rank, bonus = Map.Skill(line)
+	return (rank or 0) .. "+" .. (bonus or 0)
+end
+
 local function Draw()
 	queued = false
 	if not frame then return end
@@ -47,8 +53,8 @@ local function Draw()
 	local mapID, name = CurrentZone()
 	-- Weapon skill-ups and subzones change nothing here: only drawn again when what it shows could differ (or it was
 	-- hidden: it's measured while shown).
-	local key = (mapID or 0) .. ":" .. (UnitLevel("player") or 0) .. ":" .. (Map.Skill(Map.HERBALISM) or 0) .. ":"
-		.. (Map.Skill(Map.MINING) or 0) .. ":" .. (Map.Skill(Map.FISHING) or 0) .. ":" .. settingsCount
+	local key = (mapID or 0) .. ":" .. (UnitLevel("player") or 0) .. ":" .. SkillKey(Map.HERBALISM) .. ":"
+		.. SkillKey(Map.MINING) .. ":" .. SkillKey(Map.FISHING) .. ":" .. settingsCount
 	if key == drawnKey and frame:IsShown() then return end
 	drawnKey = key
 	local lines = mapID and ns.Zones.Lines(mapID) or {}
@@ -79,7 +85,9 @@ local events = CreateFrame("Frame")
 events:SetScript("OnEvent", Queue)
 
 -- PLAYER_LEVEL_CHANGED, not PLAYER_LEVEL_UP: by then UnitLevel gives the new level the colours are worked out from.
-local EVENTS = { "ZONE_CHANGED_NEW_AREA", "PLAYER_ENTERING_WORLD", "PLAYER_LEVEL_CHANGED", "SKILL_LINES_CHANGED" }
+-- Gear can carry a gathering bonus.
+local EVENTS = { "ZONE_CHANGED_NEW_AREA", "PLAYER_ENTERING_WORLD", "PLAYER_LEVEL_CHANGED", "SKILL_LINES_CHANGED",
+	"PLAYER_EQUIPMENT_CHANGED" }
 local COMBAT_EVENTS = { "PLAYER_REGEN_DISABLED", "PLAYER_REGEN_ENABLED" }
 
 -- Listening only while it's on (and to fights only while it hides in them).
