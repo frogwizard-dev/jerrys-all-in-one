@@ -1,4 +1,4 @@
--- The settings, in four pages (Gamepad, Map, Zone info, Auction house) in a window of our own for the controller
+-- The settings, in four pages (Gamepad, Map, Zone info, Auction house) and What's new, in a window of our own for the controller
 -- (NAV, bound only while it's open) or the mouse. Not Blizzard's Settings window: it calls addon code while it works,
 -- and closing it then gets Forever's protected SetPreferredGamepadInteractTarget forbidden (Improved Forever has its
 -- own window too).
@@ -182,6 +182,20 @@ local PAGES = {
 	{ label = "Auction house", rows = AUCTION },
 }
 
+-- What's new (FrogLib News, from CHANGELOG.md): this version's patch notes as a page of text, added when the window is
+-- made. Only this version's, as the tallest page sets the window's scale.
+local function NewsPage()
+	local versions = FrogLib.News.Paragraphs("JerrysAllInOne", 1)
+	if not versions[1] then
+		return nil
+	end
+	local rows = { { header = "New in " .. versions[1].version } }
+	for _, paragraph in ipairs(versions[1]) do
+		rows[#rows + 1] = { note = (paragraph.bullet and "•  " or "") .. paragraph.text }
+	end
+	return { label = "What's new", rows = rows }
+end
+
 local frame
 local shownPage = 1
 local pages = {}         -- per page: { holder, tab, entries, selectable, selected, bottom, height }
@@ -336,7 +350,7 @@ local function BuildPage(index, rows)
 		elseif row.note then
 			local text = holder:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
 			text:SetPoint("TOPLEFT", 28, y)
-			text:SetPoint("TOPRIGHT", -28, y)
+			text:SetWidth(WIDTH - 56) -- set, not from anchors, so its height below is the wrapped one
 			text:SetJustifyH("LEFT")
 			text:SetText(row.note)
 			y = y - text:GetStringHeight() - 12
@@ -403,8 +417,16 @@ local function Build()
 	title:SetText("Jerry's All-in-one")
 
 	-- Each page, and its name across the top (LB / RB move between them).
-	local x = 18
+	local specs = {}
 	for index, pageSpec in ipairs(PAGES) do
+		specs[index] = pageSpec
+	end
+	local news = NewsPage()
+	if news then
+		specs[#specs + 1] = news
+	end
+	local x = 18
+	for index, pageSpec in ipairs(specs) do
 		BuildPage(index, pageSpec.rows)
 		local tab = CreateFrame("Button", nil, frame)
 		tab.Label = tab:CreateFontString(nil, "OVERLAY", "GameFontNormal")

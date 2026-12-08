@@ -149,6 +149,7 @@ local function InitDB()
 			ns.DEFAULTS[key] = "none"
 		end
 	end
+	local fresh = JerrysAllInOneDB == nil -- a new install: no "updated" line
 	JerrysAllInOneDB = JerrysAllInOneDB or {}
 	local db = JerrysAllInOneDB
 	Import(db)
@@ -164,6 +165,7 @@ local function InitDB()
 		end
 	end
 	ns.db = db
+	FrogLib.News.Add(ADDON, ns.news, db, fresh, "/jerry")
 end
 
 -- A page in Blizzard's AddOns list pointing at our window: showing it asks for ours (the controller can't reach a

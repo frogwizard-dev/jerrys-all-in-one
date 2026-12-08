@@ -57,7 +57,11 @@ Gamepad QoL is now part of this addon and gets no more updates. Keep both on for
 
 ## Settings
 
-`/jerry` or `/aio` opens the settings in a window made for the controller: LB and RB change the page (Gamepad, Map, Zone info, Auction house), the D-pad picks and changes, B closes. The mouse works too. It's also under Options > AddOns.
+`/jerry` or `/aio` opens the settings in a window made for the controller: LB and RB change the page (Gamepad, Map, Zone info, Auction house, What's new), the D-pad picks and changes, B closes. The mouse works too. It's also under Options > AddOns.
+
+## What's new
+
+Each update's notes are on the Files tab (click a version). In game, the first login after an update shows them in a box (with the gamepad interface on, a line in chat), and they stay on the settings' What's new page.
 
 ## Credits
 
