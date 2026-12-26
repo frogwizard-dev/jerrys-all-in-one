@@ -172,7 +172,7 @@ local AUCTION = {
 		tip = "Ctrl+click an item at the auction house, in its lists or your bags, to see it in a window beside the "
 			.. "auction house, which stays open (Blizzard's dressing room closes it when there isn't room for both). "
 			.. "Gear goes on your character and more items join it until Reset; mounts and companions show on their "
-			.. "own. Not with the gamepad interface on." },
+			.. "own. Needs the mouse, with the gamepad interface on or off." },
 }
 
 local PAGES = {

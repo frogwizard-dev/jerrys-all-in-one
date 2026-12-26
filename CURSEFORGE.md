@@ -49,7 +49,7 @@ Every button can be moved to another stick click or combination in the settings,
 
 ## At the auction house
 
-Ctrl+click an item, in the auction house's lists or your bags, to see it in a window beside the auction house. The auction house stays open: Blizzard's dressing room closes it whenever there isn't room on screen for both. Gear goes on your character, and more items join it until you press Reset; mounts and companions show on their own. Drag to turn the model, and use the mouse wheel to zoom. This needs the mouse: with the gamepad interface on, Ctrl+click still opens Blizzard's dressing room.
+Ctrl+click an item, in the auction house's lists or your bags, to see it in a window beside the auction house. The auction house stays open: Blizzard's dressing room closes it whenever there isn't room on screen for both. Gear goes on your character, and more items join it until you press Reset; mounts and companions show on their own. Drag to turn the model, and use the mouse wheel to zoom. This needs the mouse, and works with the gamepad interface on or off.
 
 ## Coming from Gamepad QoL
 

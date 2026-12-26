@@ -1,5 +1,9 @@
 # Jerry's All-in-one
 
+## 0.1.4
+
+- Ctrl+clicking an item with the mouse at the auction house now shows it beside the auction house with the gamepad interface on too. Before, it opened Blizzard's dressing room there, which closed the auction house.
+
 ## 0.1.3
 
 - **What's new box**: the first login after an update shows what changed since the version you last played, in a box you close with Escape (one box for every Frog Wizard addon that updated); with the gamepad interface on, one line in chat instead ("Jerry's All-in-one updated to 0.1.3 - what's new: /jerry"). The settings have a new What's new page with this version's notes (LB / RB reach it too). Nothing on a new install, and in a fight it waits until it's over.

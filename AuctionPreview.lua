@@ -301,10 +301,11 @@ local function Drop()
 	end
 end
 
--- Not under the gamepad interface: a pad's press goes to the row itself, never the catcher, and a catcher on top
--- would keep the auction house from taking the pad's focus when it's clicked.
+-- Under the gamepad interface too, for the mouse: a click on the catcher leaves the pad's focus where it was (the
+-- game looks for a window of its own above the clicked frame, and the catcher is in none). A pad's own press goes to
+-- the row itself, never the catcher, so Blizzard answers that one.
 local function CatcherWanted()
-	return ns.db.auctionPreview and not InCombatLockdown() and not ns.IsGamepadUI() and IsModifiedClick("DRESSUP")
+	return ns.db.auctionPreview and not InCombatLockdown() and IsModifiedClick("DRESSUP")
 		and AuctionHouseFrame ~= nil and AuctionHouseFrame:IsShown()
 end
 
