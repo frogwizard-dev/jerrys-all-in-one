@@ -42,7 +42,8 @@ ns.DEFAULTS = {
 	zoneSide = true,           -- Alliance, Horde or contested
 	zoneDungeons = true,       -- its dungeons and raids with their levels
 	zoneFishing = true,        -- the fishing skill it needs
-	zoneNodes = true,          -- the herbs and ores that grow there
+	zoneHerbs = true,          -- the herbs that grow there
+	zoneOres = true,           -- the ores there
 	zonePools = true,          -- its fishing pools
 	zoneTextSize = 13,         -- the box's font size
 	panel = true,              -- the current zone panel (Map\Panel.lua)
@@ -153,6 +154,10 @@ local function InitDB()
 	JerrysAllInOneDB = JerrysAllInOneDB or {}
 	local db = JerrysAllInOneDB
 	Import(db)
+	-- Herbs and ores were one setting until 0.1.5: both start as it was.
+	if db.zoneNodes ~= nil then
+		db.zoneHerbs, db.zoneOres, db.zoneNodes = db.zoneNodes, db.zoneNodes, nil
+	end
 	for key, default in pairs(ns.DEFAULTS) do
 		if db[key] == nil or type(db[key]) ~= type(default) then
 			db[key] = default

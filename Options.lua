@@ -141,10 +141,13 @@ local ZONE = {
 			.. "Spots with their own level (Bay of Storms...) get a line each." },
 	{ key = "zoneDungeons", label = "Dungeons and raids", bool = true,
 		tip = "The instances entered from the zone, with their levels." },
-	{ key = "zoneNodes", label = "Herbs and ores", bool = true,
-		tip = "What grows and what can be mined there, the commonest first, each with the skill it needs and your own "
-			.. "Herbalism and Mining beside them. Red: you can't gather it. Orange, yellow and green: it raises your "
-			.. "skill (orange every time, green now and then). Grey: no more skill from it." },
+	{ key = "zoneHerbs", label = "Herbs (Herbalism)", bool = true,
+		tip = "What grows there, the commonest first, each with the skill it needs, and your own Herbalism. "
+			.. "Red: you can't gather it. Orange, yellow and green: it raises your skill (orange every time, green "
+			.. "now and then). Grey: no more skill from it." },
+	{ key = "zoneOres", label = "Ores (Mining)", bool = true,
+		tip = "What can be mined there, the commonest first, each with the skill it needs, and your own Mining. "
+			.. "The colours mean the same as for herbs." },
 	{ key = "zonePools", label = "Fishing pools", bool = true,
 		tip = "The fishing pools found there, most first." },
 

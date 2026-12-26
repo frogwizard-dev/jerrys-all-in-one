@@ -115,8 +115,10 @@ function Zones.Lines(mapID, all)
 		end
 	end
 	local limit = all and 12 or 6
-	if all or db.zoneNodes then
+	if all or db.zoneHerbs then
 		lines[#lines + 1] = NodeLine(mapID, 1, limit)
+	end
+	if all or db.zoneOres then
 		lines[#lines + 1] = NodeLine(mapID, 2, limit)
 	end
 	if all or db.zonePools then

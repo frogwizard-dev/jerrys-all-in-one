@@ -1,5 +1,9 @@
 # Jerry's All-in-one
 
+## 0.1.5
+
+- Zone info's herbs and ores have a setting each, "Herbs (Herbalism)" and "Ores (Mining)" on the Zone info page, so you can show only your own profession's. They cover the map's box and the current zone panel. If you had "Herbs and ores" off, both start off.
+
 ## 0.1.4
 
 - Ctrl+clicking an item with the mouse at the auction house now shows it beside the auction house with the gamepad interface on too. Before, it opened Blizzard's dressing room there, which closed the auction house.

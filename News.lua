@@ -2,14 +2,13 @@
 -- the What's new box and page. Don't edit this: edit CHANGELOG.md.
 local _, ns = ...
 ns.news = {
+    { "0.1.5", [=[
+- Zone info's herbs and ores have a setting each, "Herbs (Herbalism)" and "Ores (Mining)" on the Zone info page, so you can show only your own profession's. They cover the map's box and the current zone panel. If you had "Herbs and ores" off, both start off.
+]=] },
     { "0.1.4", [=[
 - Ctrl+clicking an item with the mouse at the auction house now shows it beside the auction house with the gamepad interface on too. Before, it opened Blizzard's dressing room there, which closed the auction house.
 ]=] },
     { "0.1.3", [=[
 - **What's new box**: the first login after an update shows what changed since the version you last played, in a box you close with Escape (one box for every Frog Wizard addon that updated); with the gamepad interface on, one line in chat instead ("Jerry's All-in-one updated to 0.1.3 - what's new: /jerry"). The settings have a new What's new page with this version's notes (LB / RB reach it too). Nothing on a new install, and in a fight it waits until it's over.
-]=] },
-    { "0.1.2", [=[
-- At the auction house, Ctrl+click an item (in its lists or your bags) to see it in a window beside the auction house, which stays open. Blizzard's dressing room closed the auction house whenever there wasn't room on screen for both. Gear goes on your character, and more items join it until you press Reset; mounts and companions show on their own. Drag to turn the model, and use the mouse wheel to zoom. It stays out of the way while the gamepad interface is on. "Try items on beside the auction house" on the new Auction house settings page turns it off.
-- Zone info's herbs and ores are under Herbalism and Mining, with your skill beside each ("Herbalism (you have 11): Peacebloom 1, Earthroot 15"). Each one's colour says what it does for you: red, you can't gather it (or you haven't learned the profession); orange, yellow or green, it raises your skill (orange every time, green now and then); grey, no more skill from it. Your skill is read the way Forever's character sheet reads it, and a bonus from gear, enchants or Goldthorn Tea counts towards what you can gather. The same colours are in the panel and the zone journal.
 ]=] },
 }
